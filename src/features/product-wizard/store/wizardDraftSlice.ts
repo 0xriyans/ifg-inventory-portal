@@ -69,6 +69,13 @@ export const initialWizardDraftState: WizardDraftState = {
   hasRestorableDraft: false,
 };
 
+export function cloneWizardDraft(draft: WizardFormDraft): WizardFormDraft {
+  return {
+    ...draft,
+    variations: draft.variations.map((variation) => ({ ...variation })),
+  };
+}
+
 export function hasMeaningfulDraftData(draft: WizardFormDraft): boolean {
   return (
     draft.title.trim().length > 0 ||

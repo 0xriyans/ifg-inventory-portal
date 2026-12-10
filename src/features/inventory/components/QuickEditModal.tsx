@@ -112,7 +112,7 @@ export function QuickEditModal({
               Quick Edit Product
             </h2>
             <p className="text-xs text-slate-500">
-              Optimistic update with automatic rollback (20% simulated failure check)
+              Update product title, pricing, stock count, or active discount.
             </p>
           </div>
           <button
@@ -125,7 +125,7 @@ export function QuickEditModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 px-6 py-5">
           {errorMessage && (
             <div
               role="alert"
@@ -198,7 +198,7 @@ export function QuickEditModal({
               <input
                 id="quick-edit-discount"
                 type="number"
-                step="0.1"
+                step="0.01"
                 min="0"
                 max="99"
                 value={discountPercentage}
