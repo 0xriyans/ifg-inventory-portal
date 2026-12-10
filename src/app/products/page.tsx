@@ -1,18 +1,26 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { InventoryDirectory } from "@/features/inventory/components/InventoryDirectory";
+import { InventorySkeleton } from "@/features/inventory/components/InventorySkeleton";
 
 export const metadata: Metadata = {
   title: "Inventory Directory",
+  description:
+    "Browse, search, filter, sort, and manage products with 3-way URL-Redux-API synchronization.",
 };
 
 export default function ProductsPage() {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-        Product &amp; Inventory Directory
-      </h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Initializing inventory module...
-      </p>
-    </section>
+    <Suspense
+      fallback={
+        <div className="space-y-5">
+          <div className="h-14 w-72 rounded-xl skeleton-shimmer" />
+          <div className="h-24 w-full rounded-xl skeleton-shimmer" />
+          <InventorySkeleton viewMode="table" count={8} />
+        </div>
+      }
+    >
+      <InventoryDirectory />
+    </Suspense>
   );
 }
