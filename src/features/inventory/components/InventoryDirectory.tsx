@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { PlusIcon } from "@/shared/components/Icons";
 import { useAppDispatch, useAppSelector } from "@/shared/store/hooks";
@@ -10,7 +10,9 @@ import {
   useGetProductsQuery,
 } from "../api/inventoryApi";
 import { useInventoryUrlSync } from "../hooks/useInventoryUrlSync";
+import { useOptimisticProductMutations } from "../hooks/useOptimisticProductMutations";
 import { resetFilters, setPage } from "../store/filtersSlice";
+import type { Product } from "../types/product.types";
 import { applyLocalMutationsToProducts } from "../utils/productHelpers";
 import { EmptyState } from "./EmptyState";
 import { FilterBar } from "./FilterBar";
@@ -19,12 +21,17 @@ import { MobileFilterDrawer } from "./MobileFilterDrawer";
 import { PaginationBar } from "./PaginationBar";
 import { ProductCardGrid } from "./ProductCardGrid";
 import { ProductTable } from "./ProductTable";
+import { QuickEditModal } from "./QuickEditModal";
 
 export function InventoryDirectory() {
   const dispatch = useAppDispatch();
   const { search, category, sort, page } = useInventoryUrlSync();
   const viewMode = useAppSelector((state) => state.inventoryFilters.viewMode);
   const localMutations = useAppSelector((state) => state.localMutations);
+
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const { handleOptimisticUpdate, handleOptimisticDelete } =
+    useOptimisticProductMutations();
 
   const { data: categories = [], isLoading: isCategoriesLoading } =
     useGetCategoriesQuery();
@@ -70,7 +77,7 @@ export function InventoryDirectory() {
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             Real-time 3-way synchronized catalog (URL &harr; Redux Toolkit &harr; RTK
-            Query) with optimistic mutations.
+            Query) with optimistic mutations &amp; 20% failure rollback recovery.
           </p>
         </div>
 
@@ -119,11 +126,15 @@ export function InventoryDirectory() {
             <ProductTable
               products={visibleProducts}
               pendingMutationIds={localMutations.pendingMutationIds}
+              onEdit={(product) => setEditingProduct(product)}
+              onDelete={(product) => void handleOptimisticDelete(product)}
             />
           ) : (
             <ProductCardGrid
               products={visibleProducts}
               pendingMutationIds={localMutations.pendingMutationIds}
+              onEdit={(product) => setEditingProduct(product)}
+              onDelete={(product) => void handleOptimisticDelete(product)}
             />
           )}
 
@@ -136,6 +147,13 @@ export function InventoryDirectory() {
           />
         </div>
       )}
+
+      {/* Optimistic Quick Edit Modal */}
+      <QuickEditModal
+        product={editingProduct}
+        onClose={() => setEditingProduct(null)}
+        onSave={(payload) => void handleOptimisticUpdate(payload)}
+      />
     </div>
   );
 }
