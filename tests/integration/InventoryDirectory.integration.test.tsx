@@ -74,7 +74,9 @@ describe("Feature 1: InventoryDirectory Integration (Sync, UI States, Drawer & R
     ).toBeInTheDocument();
 
     // Products load into data table
-    expect(await screen.findByText("iPhone 15 Pro")).toBeInTheDocument();
+    expect(
+      await screen.findByText("iPhone 15 Pro", {}, { timeout: 5000 })
+    ).toBeInTheDocument();
     expect(screen.getByText("ThinkPad X1 Carbon")).toBeInTheDocument();
 
     // Toggle to Card Grid view

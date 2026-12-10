@@ -97,21 +97,29 @@ npm run build
 
 ### Verified Test Coverage (`npm run test:coverage`)
 
-```text
-Test Files  7 passed (7)
-     Tests  47 passed (47)
+**7/7 test suites · 47/47 tests passing** (`97.91%` Statements · `90.28%` Branches · `100%` Functions · `97.91%` Lines):
 
-File                    | % Stmts | % Branch | % Funcs | % Lines
-------------------------|---------|----------|---------|--------
-All files               |   97.91 |    90.28 |     100 |   97.91
-filtersSlice.ts         |     100 |     90.9 |     100 |     100
-localMutationsSlice.ts  |     100 |      100 |     100 |     100
-productHelpers.ts       |   98.61 |    95.08 |     100 |   98.61
-productWizardSchema.ts  |    98.6 |       80 |     100 |    98.6
-wizardDraftSlice.ts     |   93.75 |    84.09 |     100 |   93.75
-retryRegistry.ts        |     100 |      100 |     100 |     100
-toastSlice.ts           |     100 |      100 |     100 |     100
-```
+![Vitest V8 Code Coverage Report](./docs/screenshots/test-coverage-report.png)
+
+| File | Statements | Branches | Functions | Lines |
+| :--- | :---: | :---: | :---: | :---: |
+| **All files** | **97.91%** | **90.28%** | **100%** | **97.91%** |
+| `filtersSlice.ts` | 100% | 90.90% | 100% | 100% |
+| `localMutationsSlice.ts` | 100% | 100% | 100% | 100% |
+| `retryRegistry.ts` | 100% | 100% | 100% | 100% |
+| `toastSlice.ts` | 100% | 100% | 100% | 100% |
+| `productHelpers.ts` | 98.61% | 95.08% | 100% | 98.61% |
+| `productWizardSchema.ts` | 98.60% | 80.00% | 100% | 98.60% |
+| `wizardDraftSlice.ts` | 93.75% | 84.09% | 100% | 93.75% |
+
+**Passing Test Suites (`7/7` files · `47/47` tests):**
+- `tests/unit/productWizardSchema.test.ts` (13 tests)
+- `tests/unit/reduxSlices.test.ts` (9 tests)
+- `tests/unit/productHelpers.test.ts` (7 tests)
+- `tests/integration/inventoryApi.integration.test.ts` (6 tests)
+- `tests/integration/FilterBar.integration.test.tsx` (4 tests)
+- `tests/integration/InventoryDirectory.integration.test.tsx` (4 tests)
+- `tests/integration/ProductWizard.integration.test.tsx` (4 tests)
 
 ---
 
