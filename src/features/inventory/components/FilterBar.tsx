@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CloseIcon,
   FilterIcon,
@@ -50,23 +50,34 @@ export function FilterBar({
 
   const [searchInput, setSearchInput] = useState<string>(search);
   const debouncedSearch = useDebounce(searchInput, 300);
+  const isUserTypingRef = useRef<boolean>(false);
 
   // Keep input aligned when Redux search changes via URL hydration, browser navigation, or Reset
   useEffect(() => {
+    isUserTypingRef.current = false;
     setSearchInput(search);
   }, [search]);
 
-  // Dispatch debounced search into Redux -> URL -> RTK Query
+  // Only dispatch debounced search when initiated by actual user typing (`isUserTypingRef`).
+  // Prevents stale render closures from overwriting URL deep-link hydration or Clear/Reset clicks.
   useEffect(() => {
-    const normalized = debouncedSearch.trim();
-    if (normalized !== search) {
-      dispatch(setSearch(normalized));
+    if (!isUserTypingRef.current) {
+      return;
     }
-  }, [debouncedSearch, dispatch, search]);
+    const normalized = debouncedSearch.trim();
+    if (normalized === searchInput.trim()) {
+      isUserTypingRef.current = false;
+      if (normalized !== search) {
+        dispatch(setSearch(normalized));
+      }
+    }
+  }, [debouncedSearch, dispatch, search, searchInput]);
 
   const activeFilterCount =
     (category ? 1 : 0) + (sort !== "default" ? 1 : 0) + (search ? 1 : 0);
-  const isDebouncing = searchInput.trim() !== debouncedSearch.trim();
+  const isDebouncing =
+    searchInput.trim() !== search &&
+    searchInput.trim() !== debouncedSearch.trim();
 
   return (
     <section
@@ -84,7 +95,10 @@ export function FilterBar({
             id="inventory-search"
             type="search"
             value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
+            onChange={(event) => {
+              isUserTypingRef.current = true;
+              setSearchInput(event.target.value);
+            }}
             placeholder="Search products by title, brand, or SKU..."
             className="w-full rounded-lg border border-slate-300 bg-slate-50/70 py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20"
           />
@@ -92,6 +106,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={() => {
+                isUserTypingRef.current = false;
                 setSearchInput("");
                 dispatch(setSearch(""));
               }}
@@ -211,7 +226,7 @@ export function FilterBar({
           {(isFetching || isDebouncing) && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 font-medium text-blue-700">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600" />
-              {isDebouncing ? "Debouncing..." : "Syncing API..."}
+              {isDebouncing ? "Searching..." : "Updating..."}
             </span>
           )}
         </div>
@@ -224,6 +239,7 @@ export function FilterBar({
                 <button
                   type="button"
                   onClick={() => {
+                    isUserTypingRef.current = false;
                     setSearchInput("");
                     dispatch(setSearch(""));
                   }}
@@ -264,6 +280,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={() => {
+                isUserTypingRef.current = false;
                 setSearchInput("");
                 dispatch(resetFilters());
               }}

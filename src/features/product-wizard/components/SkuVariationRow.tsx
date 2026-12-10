@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, type ChangeEvent } from "react";
 import type { FieldErrors, UseFormRegister } from "react-hook-form";
 import type { ProductVariation } from "@/features/inventory/types/product.types";
 import { TrashIcon } from "@/shared/components/Icons";
@@ -113,7 +113,11 @@ function SkuVariationRowBase({
             type="text"
             placeholder="SKU-RED-1001"
             aria-invalid={Boolean(rowErrors?.skuCode)}
-            {...register(`variations.${index}.skuCode`)}
+            {...register(`variations.${index}.skuCode`, {
+              onChange: (event: ChangeEvent<HTMLInputElement>) => {
+                event.target.value = event.target.value.toUpperCase();
+              },
+            })}
             className={`w-full rounded-lg border bg-white px-3 py-2 font-mono text-sm text-slate-900 uppercase placeholder:normal-case focus:outline-none focus:ring-2 ${
               rowErrors?.skuCode
                 ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
