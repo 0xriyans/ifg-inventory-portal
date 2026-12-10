@@ -114,6 +114,8 @@ function SkuVariationRowBase({
             placeholder="SKU-RED-1001"
             aria-invalid={Boolean(rowErrors?.skuCode)}
             {...register(`variations.${index}.skuCode`, {
+              setValueAs: (value: unknown) =>
+                typeof value === "string" ? value.toUpperCase() : value,
               onChange: (event: ChangeEvent<HTMLInputElement>) => {
                 event.target.value = event.target.value.toUpperCase();
               },
