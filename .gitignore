@@ -9,6 +9,7 @@ out/
 
 # Testing
 coverage/
+.eslintcache
 
 # Environment & Local IDE
 .env*
