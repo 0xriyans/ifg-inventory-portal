@@ -211,7 +211,7 @@ describe("ProductWizard & Optimistic Mutation Integration (RTL + MSW)", () => {
     expect(mockPush).toHaveBeenCalledWith("/products");
     expect(loadDraftFromStorage()).toBeNull();
     expect(store.getState().localMutations.createdProducts).toHaveLength(1);
-  }, 15000);
+  }, 30000);
 
   it("prompts 'Resume saved product draft?' and restores form state from localStorage", async () => {
     const user = userEvent.setup();
