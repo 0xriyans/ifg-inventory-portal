@@ -102,6 +102,52 @@ export function calculateTotalPages(total: number, limit: number): number {
   return Math.max(1, Math.ceil(total / limit));
 }
 
+function getMatchingCreatedProducts(
+  mutations: LocalMutationsState,
+  filters: UrlFilterSyncPayload
+): Product[] {
+  if (mutations.createdProducts.length === 0) {
+    return [];
+  }
+  const deletedSet = new Set(mutations.deletedIds);
+  const lowerSearch = filters.search.trim().toLowerCase();
+  const activeCategory = filters.category.trim().toLowerCase();
+
+  return mutations.createdProducts
+    .filter((product) => !deletedSet.has(product.id))
+    .map((product) => {
+      const localPatch = mutations.updatedById[product.id];
+      return localPatch ? { ...product, ...localPatch } : product;
+    })
+    .filter((product) => {
+      if (activeCategory && product.category.toLowerCase() !== activeCategory) {
+        return false;
+      }
+      if (lowerSearch) {
+        const text = `${product.title} ${product.brand ?? ""} ${product.description}`.toLowerCase();
+        return text.includes(lowerSearch);
+      }
+      return true;
+    });
+}
+
+export function calculateAdjustedTotal(
+  apiTotal: number,
+  apiProducts: Product[],
+  mutations: LocalMutationsState,
+  filters: UrlFilterSyncPayload
+): number {
+  const matchingCreated = getMatchingCreatedProducts(mutations, filters);
+  const isFiltered = Boolean(filters.search.trim() || filters.category.trim());
+
+  const deletedCountInScope = isFiltered
+    ? apiProducts.filter((product) => mutations.deletedIds.includes(product.id))
+        .length
+    : mutations.deletedIds.length;
+
+  return Math.max(0, apiTotal - deletedCountInScope + matchingCreated.length);
+}
+
 export function applyLocalMutationsToProducts(
   apiProducts: Product[],
   mutations: LocalMutationsState,
@@ -120,26 +166,7 @@ export function applyLocalMutationsToProducts(
     return patchedApiProducts;
   }
 
-  const lowerSearch = filters.search.trim().toLowerCase();
-  const activeCategory = filters.category.trim().toLowerCase();
-
-  const matchingCreated = mutations.createdProducts
-    .filter((product) => !deletedSet.has(product.id))
-    .map((product) => {
-      const localPatch = mutations.updatedById[product.id];
-      return localPatch ? { ...product, ...localPatch } : product;
-    })
-    .filter((product) => {
-      if (activeCategory && product.category.toLowerCase() !== activeCategory) {
-        return false;
-      }
-      if (lowerSearch) {
-        const text = `${product.title} ${product.brand ?? ""} ${product.description}`.toLowerCase();
-        return text.includes(lowerSearch);
-      }
-      return true;
-    });
-
+  const matchingCreated = getMatchingCreatedProducts(mutations, filters);
   const existingIds = new Set(patchedApiProducts.map((p) => p.id));
   const uniqueCreated = matchingCreated.filter((p) => !existingIds.has(p.id));
 

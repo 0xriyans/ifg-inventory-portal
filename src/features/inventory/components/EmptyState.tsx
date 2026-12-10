@@ -29,8 +29,8 @@ export function EmptyState({
           Unable to load inventory data
         </h2>
         <p className="mt-1.5 max-w-md text-sm text-slate-600">
-          We ran into an unexpected error connecting to the DummyJSON catalog
-          service. Check your connection and try again.
+          We ran into an unexpected error loading the product catalog. Check
+          your connection and try again.
         </p>
         {onRetry && (
           <button

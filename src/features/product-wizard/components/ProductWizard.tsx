@@ -21,6 +21,7 @@ import {
 import {
   clearDraftFromStorage,
   clearWizardDraft,
+  cloneWizardDraft,
   defaultWizardDraft,
   hasMeaningfulDraftData,
   hydrateWizardDraft,
@@ -97,7 +98,7 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
       }
 
       debounceTimer = window.setTimeout(() => {
-        const snapshot = methods.getValues();
+        const snapshot = cloneWizardDraft(methods.getValues());
         if (!hasMeaningfulDraftData(snapshot)) {
           return;
         }
@@ -109,7 +110,7 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
         });
         dispatch(
           saveWizardDraft({
-            draft: snapshot,
+            draft: cloneWizardDraft(snapshot),
             currentStep: currentStepRef.current,
             savedAt,
           })
@@ -133,7 +134,7 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
 
   const persistSnapshotNow = useCallback(
     (step: 1 | 2 | 3 | 4) => {
-      const snapshot = methods.getValues();
+      const snapshot = cloneWizardDraft(methods.getValues());
       if (!hasMeaningfulDraftData(snapshot)) {
         return;
       }
@@ -143,7 +144,13 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
         draft: snapshot,
         lastSavedAt: savedAt,
       });
-      dispatch(saveWizardDraft({ draft: snapshot, currentStep: step, savedAt }));
+      dispatch(
+        saveWizardDraft({
+          draft: cloneWizardDraft(snapshot),
+          currentStep: step,
+          savedAt,
+        })
+      );
       setLastSavedLabel(
         new Date(savedAt).toLocaleTimeString([], {
           hour: "2-digit",
@@ -163,8 +170,14 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
       Math.max(1, restorableDraft.currentStep)
     ) as 1 | 2 | 3 | 4;
 
-    methods.reset(restorableDraft.draft);
-    dispatch(hydrateWizardDraft(restorableDraft));
+    const restoredCopy = cloneWizardDraft(restorableDraft.draft);
+    methods.reset(restoredCopy);
+    dispatch(
+      hydrateWizardDraft({
+        ...restorableDraft,
+        draft: cloneWizardDraft(restoredCopy),
+      })
+    );
     setCurrentStep(targetStep);
     isPromptPendingRef.current = false;
     setRestorableDraft(null);
@@ -208,6 +221,17 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
       fieldsToValidate as (keyof WizardFormDraft)[]
     );
     if (!isStepValid) {
+      // Mark invalid scalar fields as touched so `mode: "onTouched"` clears errors live
+      // as the user types instead of waiting for blur (prevents layout-shift click swallow).
+      // Skip `variations` so `useFieldArray` preserves stable `field.id` keys without remounting rows.
+      for (const fieldName of fieldsToValidate) {
+        if (fieldName !== "variations" && methods.getFieldState(fieldName).invalid) {
+          methods.setValue(fieldName, methods.getValues(fieldName), {
+            shouldTouch: true,
+            shouldValidate: false,
+          });
+        }
+      }
       return;
     }
     const nextStep = (currentStep + 1) as 2 | 3 | 4;
@@ -244,7 +268,7 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
       }
     } catch {
       setSubmitError(
-        "Failed to submit product to DummyJSON API. Your form draft is preserved — please try again."
+        "Unable to publish product right now. Your form draft is safely preserved — please try again."
       );
       dispatch(
         addToast({
@@ -272,8 +296,8 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
             New Product Onboarding Wizard
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Multi-step form powered by React Hook Form, Yup conditional schemas,
-            and automatic draft recovery.
+            Add a new product to the catalog with pricing, SKU variations, and
+            shipping requirements.
           </p>
         </div>
 
@@ -386,7 +410,14 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
       {/* Wizard Form Surface */}
       <FormProvider {...methods}>
         <form
-          onSubmit={methods.handleSubmit(onValidSubmit)}
+          onSubmit={(event) => {
+            if (currentStep < 4) {
+              event.preventDefault();
+              void handleNextStep();
+              return;
+            }
+            void methods.handleSubmit(onValidSubmit)(event);
+          }}
           noValidate
           className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
         >
@@ -439,6 +470,7 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
             <div className="flex items-center gap-2.5">
               {currentStep < 4 ? (
                 <button
+                  key="wizard-next-button"
                   type="button"
                   onClick={() => void handleNextStep()}
                   className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2"
@@ -447,6 +479,7 @@ export function ProductWizard({ onSubmitSuccess }: ProductWizardProps) {
                 </button>
               ) : (
                 <button
+                  key="wizard-submit-button"
                   type="submit"
                   disabled={isSubmitting}
                   className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"

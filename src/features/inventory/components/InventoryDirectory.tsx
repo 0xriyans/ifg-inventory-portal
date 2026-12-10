@@ -13,7 +13,10 @@ import { useInventoryUrlSync } from "../hooks/useInventoryUrlSync";
 import { useOptimisticProductMutations } from "../hooks/useOptimisticProductMutations";
 import { resetFilters, setPage } from "../store/filtersSlice";
 import type { Product } from "../types/product.types";
-import { applyLocalMutationsToProducts } from "../utils/productHelpers";
+import {
+  applyLocalMutationsToProducts,
+  calculateAdjustedTotal,
+} from "../utils/productHelpers";
 import { EmptyState } from "./EmptyState";
 import { FilterBar } from "./FilterBar";
 import { InventorySkeleton } from "./InventorySkeleton";
@@ -60,11 +63,23 @@ export function InventoryDirectory() {
     [productsResponse?.products, localMutations, search, category, sort, page]
   );
 
-  const totalItems = Math.max(
-    0,
-    (productsResponse?.total ?? 0) -
-      localMutations.deletedIds.length +
-      (page === 1 ? localMutations.createdProducts.length : 0)
+  const totalItems = useMemo(
+    () =>
+      calculateAdjustedTotal(
+        productsResponse?.total ?? 0,
+        productsResponse?.products ?? [],
+        localMutations,
+        { search, category, sort, page }
+      ),
+    [
+      productsResponse?.total,
+      productsResponse?.products,
+      localMutations,
+      search,
+      category,
+      sort,
+      page,
+    ]
   );
 
   return (
@@ -76,8 +91,8 @@ export function InventoryDirectory() {
             Product &amp; Inventory Directory
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Real-time 3-way synchronized catalog (URL &harr; Redux Toolkit &harr; RTK
-            Query) with optimistic mutations &amp; 20% failure rollback recovery.
+            Search, filter, and manage product stock levels, pricing, and
+            catalog updates in one place.
           </p>
         </div>
 

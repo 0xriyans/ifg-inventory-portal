@@ -50,8 +50,8 @@ export function Step1BasicInfo({
           Step 1: Basic Product Information
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Define core catalog metadata. Categories are fetched dynamically from
-          the DummyJSON API.
+          Enter the core product details, brand, category, and customer-facing
+          description.
         </p>
       </div>
 
@@ -144,7 +144,7 @@ export function Step1BasicInfo({
           >
             <option value="">
               {isCategoriesLoading
-                ? "Loading categories from API..."
+                ? "Loading categories..."
                 : "Select a category"}
             </option>
             {categories.map((cat) => (
